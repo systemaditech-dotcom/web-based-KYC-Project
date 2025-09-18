@@ -1,7 +1,7 @@
-import { useAuth } from "../context/UseAuth";
+// import { useAuth } from "../context/UseAuth";
 
 export default function FormSection4({ formValues, setFormValues, onSubmit, onBack }) {
-  const { user } = useAuth();
+  // const { user } = useAuth();
 
   const handleChange = (e) => {
     const { name, files } = e.target;
@@ -22,18 +22,19 @@ export default function FormSection4({ formValues, setFormValues, onSubmit, onBa
       kycData.append("CurrentStatus", "Pending");
       kycData.append("notification", "");
 
-      const id = user.id;
+      // const id = user.id;
+      // console.log(id);
 
-      const kycRes = await fetch(
-        `http://localhost:5000/api/KYC-NEW-USR?id=${id}`,
-        {
-          method: "POST",
-          body: kycData,
-        }
-      );
+      // const kycRes = await fetch(
+      //   `http://localhost:5000/api/KYC-NEW-USR?id=${id}`,
+      //   {
+      //     method: "POST",
+      //     body: kycData,
+      //   }
+      // );
 
-      const kycResult = await kycRes.json();
-      console.log("KYC Upload Result:", kycResult);
+      // const kycResult = await kycRes.json();
+      // console.log("KYC Upload Result:", kycResult);
     } catch (err) {
       console.error("Error uploading KYC images:", err);
     }

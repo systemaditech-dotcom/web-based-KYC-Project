@@ -1,7 +1,9 @@
-import { useAuth } from "../context/UseAuth";
+// import { useAuth } from "../context/UseAuth";
 
 export default function FormSection({ formValues, setFormValues, onSubmit }) {
-  const { user } = useAuth();
+
+  // const { user } = useAuth();
+  // console.log(user);
 
   const handleChange = (e) => {
     const { name, value, files } = e.target;
@@ -17,30 +19,30 @@ export default function FormSection({ formValues, setFormValues, onSubmit }) {
     // 🔹 Save to parent and move to next step
     onSubmit();
 
-    try {
-      // Example: sending minimal data (you can extend later)
-      const kycData = new FormData();
-      kycData.append("fullName", formValues.fullName);
-      kycData.append("contact", formValues.contact);
-      kycData.append("whatsapp", formValues.whatsapp);
-      kycData.append("email", formValues.email);
+    // try {
+    //   // Example: sending minimal data (you can extend later)
+    //   const kycData = new FormData();
+    //   kycData.append("fullName", formValues.fullName);
+    //   kycData.append("contact", formValues.contact);
+    //   kycData.append("whatsapp", formValues.whatsapp);
+    //   kycData.append("email", formValues.email);
 
-      const id = user?.id;
-      if (id) {
-        const kycRes = await fetch(
-          `http://localhost:5000/api/KYC-NEW-USR?id=${id}`,
-          {
-            method: "POST",
-            body: kycData,
-          }
-        );
+    //   const id = user?.id;
+    //   if (id) {
+    //     const kycRes = await fetch(
+    //       `http://localhost:5000/api/KYC-NEW-USR?id=${id}`,
+    //       {
+    //         method: "POST",
+    //         body: kycData,
+    //       }
+    //     );
 
-        const kycResult = await kycRes.json();
-        console.log("KYC Upload Result:", kycResult);
-      }
-    } catch (err) {
-      console.error("Error uploading data:", err);
-    }
+    //     const kycResult = await kycRes.json();
+    //     console.log("KYC Upload Result:", kycResult);
+    //   }
+    // } catch (err) {
+    //   console.error("Error uploading data:", err);
+    // }
   };
 
   return (

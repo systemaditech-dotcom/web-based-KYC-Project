@@ -6,6 +6,10 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { v4 as uuidv4 } from "uuid";
 import dotenv from "dotenv";
+import csvParser from "csv-parser";
+// import * as XLSX from "xlsx";
+import XLSX from "xlsx";
+
 
 import connectMongo from "./db/mongo.js";
 import pool from "./db/mySQL.js";
@@ -137,6 +141,7 @@ app.post(
 
     try {
       // 1. Text fields from the frontend
+      console.log(req.body)
       const userData = {
         fullName: req.body.fullName,
         contact: req.body.contact,
@@ -165,7 +170,7 @@ app.post(
 
       // Insert query
       const sql = `
-      INSERT INTO users (id, fullName, contact, whatsapp, email, aadhaar, pan, CurrentStatus, notification)
+      INSERT INTO users (userId, fullName, contact, whatsapp, email, aadhaar, pan, CurrentStatus, notification)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
 
@@ -247,6 +252,74 @@ app.post(
       res.status(500).json({ message: "Error saving User Information" });
     }
   });
+
+
+
+app.post("/api/upload-user-data", upload.single("file"), async (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ message: "No file uploaded" });
+
+    const filePath = req.file.path;
+    const ext = req.file.originalname.split(".").pop().toLowerCase();
+    let users = [];
+
+    if (ext === "csv" || ext === "txt") {
+      // Parse CSV/TXT
+      const rows = [];
+      fs.createReadStream(filePath)
+        .pipe(csvParser())
+        .on("data", (row) => rows.push(row))
+        .on("end", async () => {
+          users = rows.map((r) => [
+            r.userId,
+            r.fullName,
+            r.contact,
+            r.whatsapp,
+            r.email,
+            r.aadhaar,
+            r.pan,
+          ]);
+
+          // Insert into MySQL
+          const sql = `INSERT INTO users (userId, fullName, contact, whatsapp, email, aadhaar, pan) VALUES ?`;
+          await pool.query(sql, [users]);
+
+          fs.unlinkSync(filePath);
+          res.json({ message: "CSV/TXT uploaded & saved", count: users.length });
+        });
+    } else if (ext === "xls" || ext === "xlsx") {
+      // Parse Excel
+      const workbook = XLSX.readFile(filePath);
+      const sheetName = workbook.SheetNames[0];
+      const data = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
+
+      users = data.map((r) => [
+        r.userId,
+        r.fullName,
+        r.contact,
+        r.whatsapp,
+        r.email,
+        r.aadhaar,
+        r.pan,
+      ]);
+
+      const sql = `INSERT INTO users (userId, fullName, contact, whatsapp, email, aadhaar, pan) VALUES ?`;
+      await pool.query(sql, [users]);
+
+      fs.unlinkSync(filePath);
+      res.json({ message: "Excel uploaded & saved", count: users.length });
+    } else {
+      return res.status(400).json({ message: "Invalid file type" });
+    }
+  } catch (error) {
+    console.error("Error uploading file:", error);
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+});
+
+
+
+
 
 app.get("/api/usr-count", async (req, res) => {
   try {

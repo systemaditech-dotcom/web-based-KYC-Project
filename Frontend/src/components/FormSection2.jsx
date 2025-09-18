@@ -1,9 +1,9 @@
-import { useAuth } from "../context/UseAuth";
+// import { useAuth } from "../context/UseAuth";
 
 export default function FormSection2({ formValues, setFormValues, onSubmit, onBack }) {
-  const { user } = useAuth();
-
-  console.log(user);
+  
+  // const { user } = useAuth();
+  // console.log(user);
 
 
   const handleChange = (e) => {

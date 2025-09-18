@@ -102,6 +102,12 @@ const Sidebar = ({ open, setView, toggleSidebar, role }) => {
                     </button>
                     <button
                         className="text-left cursor-pointer"
+                        onClick={() => handleClick('Upload data')}
+                    >
+                        📄 Upload data
+                    </button>
+                    <button
+                        className="text-left cursor-pointer"
                         onClick={() => handleClick('user applications')}
                     >
                         📝 User Applications

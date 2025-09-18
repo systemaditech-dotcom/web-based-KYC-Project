@@ -1,8 +1,12 @@
 import { useState } from "react";
+import { useAuth } from "../context/UseAuth";
 
 export default function Preview({ formValues, onBack }) {
+  const { user } = useAuth();
   const [agree, setAgree] = useState(false);
   const [loading, setLoading] = useState(false);
+  const id = user.id;
+  console.log(id);
 
   const handleFinalSubmit = async () => {
     if (!agree) {
@@ -16,12 +20,12 @@ export default function Preview({ formValues, onBack }) {
       const finalData = new FormData();
 
       // Append text fields
-      finalData.append("fullName", formValues.fullName);
-      finalData.append("contact", formValues.contact);
-      finalData.append("whatsapp", formValues.whatsapp);
-      finalData.append("email", formValues.email);
-      finalData.append("aadhaar", formValues.aadhaar);
-      finalData.append("pan", formValues.pan);
+      finalData.append("fullName", formValues.fullName); // console.log(formValues.fullName);
+      finalData.append("contact", formValues.contact); // console.log(formValues.contact);
+      finalData.append("whatsapp", formValues.whatsapp); // console.log(formValues.whatsapp);
+      finalData.append("email", formValues.email); // console.log(formValues.email);
+      finalData.append("aadhaar", formValues.aadhaar); // console.log(formValues.aadhaar);
+      finalData.append("pan", formValues.pan); // console.log(formValues.pan);
 
       // Append uploaded docs/images
       if (formValues.aadhaarPdf) finalData.append("aadhaarPdf", formValues.aadhaarPdf);
@@ -29,9 +33,17 @@ export default function Preview({ formValues, onBack }) {
       if (formValues.image1) finalData.append("image1", formValues.image1);
       if (formValues.image2) finalData.append("image2", formValues.image2);
 
+      console.log(formValues);
+      // console.log(finalData);
+      // console.log([...finalData.entries()]);
+
+
       // Post to backend
-      const res = await fetch("http://localhost:5000/api/add-person", {
+      const res = await fetch(`http://localhost:5000/api/KYC-NEW-USR?id=${id}`, {
         method: "POST",
+        // headers: {
+        //   "Content-Type": "application/json",  // JSON
+        // },
         body: finalData,
       });
 

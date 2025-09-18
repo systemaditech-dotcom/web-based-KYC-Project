@@ -8,10 +8,10 @@ import { useState } from 'react';
 import Navbar from '../../components/Navbar';
 import Sidebar from '../../components/SideBar';
 import Footer from '../../components/Footer';
+import CheckerDataUpload from '../../components/checkerDataUpload'
 
 
 import CheckerDashboard from '../CheckerDashboard';
-
 
 
 
@@ -39,6 +39,8 @@ const CheckerSideBarNavigator = () => {
       <div className="p-6 overflow-y-auto">
 
         {view === 'dashboard' && <CheckerDashboard />}
+        {view === 'Upload data' && <CheckerDataUpload />}
+
 
         {/* {view === 'status' && <ApplicationStatus />} */}
 

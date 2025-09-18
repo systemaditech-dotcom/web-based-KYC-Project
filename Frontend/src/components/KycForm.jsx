@@ -4,7 +4,8 @@ import FaceRecognition from "./FaceRecognition";
 import FormSection2 from "./FormSection2";
 import FormSection3 from "./FormSection3";
 import FormSection4 from "./FormSection4";
-import FormPreview from "./FormPreview"
+import FormPreview from "./FormPreview";
+// import { useEffect } from "react";
 
 const KycForm = () => {
   const [step, setStep] = useState(1);
@@ -30,6 +31,10 @@ const KycForm = () => {
     image1Preview: "",
     image2Preview: "",
   });
+
+  // useEffect(()=>{
+  //   console.log(formValues);
+  // },[formValues]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100">
