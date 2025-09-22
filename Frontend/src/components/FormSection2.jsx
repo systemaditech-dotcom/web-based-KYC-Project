@@ -1,18 +1,56 @@
 // import { useAuth } from "../context/UseAuth";
+import { useState } from "react";
 
 export default function FormSection2({ formValues, setFormValues, onSubmit, onBack }) {
-  
+
   // const { user } = useAuth();
   // console.log(user);
+
+  const [errors, setErrors] = useState({});
+
+
+
+  // Validation helpers
+  const isValidAadhaar = (aadhaar) => /^\d{12}$/.test(aadhaar);
+  const isValidPAN = (pan) => /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan);
+
+
+
+
+  // const handleChange = (e) => {
+  //   const { name, value, files } = e.target;
+  //   setFormValues({
+  //     ...formValues,
+  //     [name]: files ? files[0] : value,
+  //   });
+  // };
 
 
   const handleChange = (e) => {
     const { name, value, files } = e.target;
+    const fieldValue = files ? files[0] : value;
+
     setFormValues({
       ...formValues,
-      [name]: files ? files[0] : value,
+      [name]: fieldValue,
+    });
+
+    let errorMsg = "";
+    if (name === "aadhaar" && !isValidAadhaar(fieldValue)) {
+      errorMsg = "Aadhaar must be a 12-digit number.";
+    }
+    if (name === "pan" && !isValidPAN(fieldValue)) {
+      errorMsg = "PAN must be in format: ABCDE1234F.";
+    }
+
+    setErrors({
+      ...errors,
+      [name]: errorMsg,
     });
   };
+
+
+
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -39,6 +77,9 @@ export default function FormSection2({ formValues, setFormValues, onSubmit, onBa
           className="w-full p-2 border rounded-lg"
           required
         />
+        {errors.aadhaar && (
+          <p className="text-red-500 text-sm">{errors.aadhaar}</p>
+        )}
 
         {/* PAN Number */}
         <label htmlFor="pan">Please Enter Your PAN Number :</label>
@@ -51,6 +92,7 @@ export default function FormSection2({ formValues, setFormValues, onSubmit, onBa
           className="w-full p-2 border rounded-lg"
           required
         />
+        {errors.pan && <p className="text-red-500 text-sm">{errors.pan}</p>}
 
         <div className="w-full flex relative h-7">
           <button

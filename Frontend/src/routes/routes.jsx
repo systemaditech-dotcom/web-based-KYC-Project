@@ -8,6 +8,7 @@ import Signup from '../pages/signup';
 import ClientDashboard from '../pages/SideBarNavigator/ClientSideBarNavigator';
 import CheckerDashboard from '../pages/SideBarNavigator/CheckerSideBarNavigator';
 import AdminDashboard from '../pages/SideBarNavigator/AdminSideBarNavigator';
+import CheckerUserVerification from '../pages/CheckerUserVerification';
 
 import RegistrationSuccess from '../components/registrationSuccessfull';
 
@@ -21,6 +22,7 @@ const AppRoutes = () => {
         <Route path="/SideBarNavigator/checker" element={<CheckerDashboard />} />
         <Route path="/SideBarNavigator/client" element={<ClientDashboard />} />
         <Route path="/registration-success" element={<RegistrationSuccess />} />
+        <Route path="/CheckerUserVerification" element={<CheckerUserVerification />} />
       </Routes>
     </Router>
   );

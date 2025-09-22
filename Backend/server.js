@@ -238,6 +238,51 @@ app.post(
     }
   });
 
+  
+app.post(
+  "/api/KYC-NEW-USR-CHECK-CHECKER",
+  upload.fields([
+    { name: "aadhaarPdf", maxCount: 1 },
+    { name: "panPdf", maxCount: 1 },
+    { name: "image1", maxCount: 1 },
+    { name: "image2", maxCount: 1 },
+  ]),
+  async (req, res) => {
+
+    const { id } = req.query;
+
+    try {
+      // 2. Files uploaded
+      const filesData = {
+        aadhaarPdf: req.files["aadhaarPdf"]?.[0],
+        panPdf: req.files["panPdf"]?.[0],
+        image1: req.files["image1"]?.[0],
+        image2: req.files["image2"]?.[0],
+      };
+
+       // Create Mongoose document
+      const filesDoc = new File({
+        userId: id,
+        aadhaarPdf: filesData.aadhaarPdf,
+        panPdf: filesData.panPdf,
+        image1: filesData.image1,
+        image2: filesData.image2,
+      });
+
+      // Save to MongoDB
+      await filesDoc.save();
+
+      res.status(200).json({
+        message: "✅ User KYC info received successfully",
+        filesData,
+      });
+
+    }catch (err) {
+      console.error("Error saving file:", err);
+      res.status(500).json({ message: "Error saving User Information" });
+    }
+  });
+
 
 app.post(
   "/api/KYC-NEW-USR-LOGIN",
