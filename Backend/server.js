@@ -23,6 +23,34 @@ import usrLoginRoutes from "./routes/usrLoginRoutes.js"
 
 
 
+
+
+
+const isValidName = (name) => /^[a-zA-Z\s]{2,100}$/.test(name);
+const isValidPhone = (phone) => /^[6-9]\d{9}$/.test(phone);
+const isValidAadhaar = (aadhaar) => /^\d{12}$/.test(aadhaar);
+const isValidPAN = (pan) => /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan);
+const isValidEmail = (email) => /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email);
+
+const isValidRow = (row) =>
+  isValidName(row.fullName) &&
+  isValidPhone(row.contact) &&
+  isValidPhone(row.whatsapp) &&
+  isValidAadhaar(row.aadhaar) &&
+  isValidPAN(row.pan) &&
+  isValidEmail(row.email);
+
+// const validRows = rows.filter(isValidRow);
+// const invalidRows = rows.filter(r => !isValidRow(r));
+// console.log(`Valid rows: ${validRows.length}, Invalid rows: ${invalidRows.length}`);
+
+
+
+
+
+
+
+
 dotenv.config();
 
 // Fix __dirname in ES modules
@@ -255,37 +283,174 @@ app.post(
 
 
 
+// app.post("/api/upload-user-data", upload.single("file"), async (req, res) => {
+//   try {
+//     if (!req.file) return res.status(400).json({ message: "No file uploaded" });
+
+//     const filePath = req.file.path;
+//     const ext = req.file.originalname.split(".").pop().toLowerCase();
+//     let users = [];
+//     // let allUsers = [];
+//     let validUsers = [];    // to insert into DB
+//     let invalidUsers = [];  // rows failing validation
+
+//     const validateAndMap = (r) => {
+//       const rowObj = {
+//         userId: r.userId,
+//         fullName: r.fullName,
+//         contact: r.contact,
+//         whatsapp: r.whatsapp,
+//         email: r.email,
+//         aadhaar: r.aadhaar,
+//         pan: r.pan,
+//       };
+
+//       if (isValidRow(rowObj)) {
+//         validUsers.push([
+//           rowObj.userId,
+//           rowObj.fullName,
+//           rowObj.contact,
+//           rowObj.whatsapp,
+//           rowObj.email,
+//           rowObj.aadhaar,
+//           rowObj.pan,
+//         ]);
+//       } else {
+//         invalidUsers.push(rowObj);
+//       }
+//     };
+
+
+
+//     if (ext === "csv" || ext === "txt") {
+//       // Parse CSV/TXT
+//       const rows = [];
+
+//       fs.createReadStream(filePath)
+//         .pipe(csvParser())
+//         .on("data", (row) => rows.push(row))
+//         .on("end", async () => {
+//           users = rows.map((r) => [
+//             r.userId,
+//             r.fullName,
+//             r.contact,
+//             r.whatsapp,
+//             r.email,
+//             r.aadhaar,
+//             r.pan,
+//           ]);
+
+//           // allUsers.push(users);
+
+//           users.forEach(validateAndMap);
+
+//           // Insert into MySQL
+//           const sql = `INSERT INTO users (userId, fullName, contact, whatsapp, email, aadhaar, pan) VALUES ?`;
+//           await pool.query(sql, [users]);
+
+//           fs.unlinkSync(filePath);
+//           res.json({ message: "CSV/TXT uploaded & saved", count: users.length, users, validUsers, invalidUsers });
+//         });
+//     } else if (ext === "xls" || ext === "xlsx") {
+//       // Parse Excel
+//       const workbook = XLSX.readFile(filePath);
+//       const sheetName = workbook.SheetNames[0];
+//       const data = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
+
+//       users = data.map((r) => [
+//         r.userId,
+//         r.fullName,
+//         r.contact,
+//         r.whatsapp,
+//         r.email,
+//         r.aadhaar,
+//         r.pan,
+//       ]);
+
+//       // allUsers.push(users);
+
+//       const sql = `INSERT INTO users (userId, fullName, contact, whatsapp, email, aadhaar, pan) VALUES ?`;
+//       await pool.query(sql, [users]);
+
+//       fs.unlinkSync(filePath);
+//       res.json({ message: "Excel uploaded & saved", count: users.length, users, validUsers, invalidUsers });
+//     } else {
+//       return res.status(400).json({ message: "Invalid file type" });
+//     }
+//   } catch (error) {
+//     console.error("Error uploading file:", error);
+//     res.status(500).json({ message: "Server error", error: error.message });
+//   }
+// });
+
+
 app.post("/api/upload-user-data", upload.single("file"), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ message: "No file uploaded" });
 
     const filePath = req.file.path;
     const ext = req.file.originalname.split(".").pop().toLowerCase();
-    let users = [];
+
+    let users = [];        // all rows in array form
+    let validUsers = [];   // valid rows in array form
+    let invalidUsers = []; // invalid rows in array form
+
+    // Helper function to validate a row and push into valid/invalid arrays
+    const validateAndMap = (r) => {
+      const rowObj = {
+        userId: r.userId,
+        fullName: r.fullName,
+        contact: r.contact,
+        whatsapp: r.whatsapp,
+        email: r.email,
+        aadhaar: r.aadhaar,
+        pan: r.pan,
+      };
+
+      const rowArray = [
+        rowObj.userId,
+        rowObj.fullName,
+        rowObj.contact,
+        rowObj.whatsapp,
+        rowObj.email,
+        rowObj.aadhaar,
+        rowObj.pan,
+      ];
+
+      users.push(rowArray); // keep track of all rows
+
+      if (isValidRow(rowObj)) {
+        validUsers.push(rowArray);
+      } else {
+        invalidUsers.push(rowArray);
+      }
+    };
 
     if (ext === "csv" || ext === "txt") {
       // Parse CSV/TXT
       const rows = [];
+
       fs.createReadStream(filePath)
         .pipe(csvParser())
         .on("data", (row) => rows.push(row))
         .on("end", async () => {
-          users = rows.map((r) => [
-            r.userId,
-            r.fullName,
-            r.contact,
-            r.whatsapp,
-            r.email,
-            r.aadhaar,
-            r.pan,
-          ]);
+          rows.forEach(validateAndMap);
 
-          // Insert into MySQL
-          const sql = `INSERT INTO users (userId, fullName, contact, whatsapp, email, aadhaar, pan) VALUES ?`;
-          await pool.query(sql, [users]);
+          // Insert only valid users
+
+          // if (validUsers.length > 0) {
+          //   const sql = `INSERT INTO users (userId, fullName, contact, whatsapp, email, aadhaar, pan) VALUES ?`;
+          //   await pool.query(sql, [validUsers]);
+          // }
 
           fs.unlinkSync(filePath);
-          res.json({ message: "CSV/TXT uploaded & saved", count: users.length });
+          res.json({
+            message: "CSV/TXT uploaded & processed",
+            count: users.length,
+            users,
+            validUsers,
+            invalidUsers,
+          });
         });
     } else if (ext === "xls" || ext === "xlsx") {
       // Parse Excel
@@ -293,21 +458,23 @@ app.post("/api/upload-user-data", upload.single("file"), async (req, res) => {
       const sheetName = workbook.SheetNames[0];
       const data = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
 
-      users = data.map((r) => [
-        r.userId,
-        r.fullName,
-        r.contact,
-        r.whatsapp,
-        r.email,
-        r.aadhaar,
-        r.pan,
-      ]);
+      data.forEach(validateAndMap);
 
-      const sql = `INSERT INTO users (userId, fullName, contact, whatsapp, email, aadhaar, pan) VALUES ?`;
-      await pool.query(sql, [users]);
+      // Insert only valid users
+
+      // if (validUsers.length > 0) {
+      //   const sql = `INSERT INTO users (userId, fullName, contact, whatsapp, email, aadhaar, pan) VALUES ?`;
+      //   await pool.query(sql, [validUsers]);
+      // }
 
       fs.unlinkSync(filePath);
-      res.json({ message: "Excel uploaded & saved", count: users.length });
+      res.json({
+        message: "Excel uploaded & processed",
+        count: users.length,
+        users,
+        validUsers,
+        invalidUsers,
+      });
     } else {
       return res.status(400).json({ message: "Invalid file type" });
     }
@@ -317,7 +484,23 @@ app.post("/api/upload-user-data", upload.single("file"), async (req, res) => {
   }
 });
 
+app.post("/api/upload-user-data-to-database", async (req, res) => {
+  try {
+    const users = req.body.rows; // read the array sent from frontend
 
+    if (!users || users.length === 0) {
+      return res.status(400).json({ message: "No rows to insert" });
+    }
+
+    const sql = `INSERT INTO users (userId, fullName, contact, whatsapp, email, aadhaar, pan) VALUES ?`;
+    await pool.query(sql, [users]);
+
+    res.json({ message: "Rows inserted successfully", count: users.length });
+  } catch (error) {
+    console.error("Error inserting rows:", error);
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+});
 
 
 
@@ -362,7 +545,7 @@ app.get("/api/usr-count", async (req, res) => {
 
 
 
- } catch (err) {
+  } catch (err) {
     console.error("Error calculating data:", err);
     res.status(500).json({ message: "Error calculating Information" });
   }
@@ -552,67 +735,67 @@ app.get("/api/getinfo", async (req, res) => {
 
 
 
-app.get("/api/getUserInfoAdmin",async (req, res) => { 
-  try{
+app.get("/api/getUserInfoAdmin", async (req, res) => {
+  try {
     const status = "Verified";
     const [rows] = await pool.execute("SELECT * FROM users WHERE CurrentStatus = ?", [status]);
     // console.log(rows);
     res.json(rows);
-  }catch(err){
+  } catch (err) {
     console.error("MySQL Error:", err);
-    res.status(500).json({error: "Faild to fetch users from MySQL"})
+    res.status(500).json({ error: "Faild to fetch users from MySQL" })
   }
- });
+});
 
- app.get("/api/getUserInfoChecker",async (req, res) => { 
-  try{
+app.get("/api/getUserInfoChecker", async (req, res) => {
+  try {
     const status = "Pending";
     const [rows] = await pool.execute("SELECT * FROM users WHERE CurrentStatus = ?", [status]);
     // console.log(rows);
     res.json(rows);
-  }catch(err){
+  } catch (err) {
     console.error("MySQL Error:", err);
-    res.status(500).json({error: "Faild to fetch users from MySQL"})
+    res.status(500).json({ error: "Faild to fetch users from MySQL" })
   }
- });
+});
 
 
- app.post("/api/ChangeStatus",async (req, res) => { 
-  try{
-    const {status, id, notification} = req.body;
-    const [rows] = await pool.execute("UPDATE users SET CurrentStatus = ?, notification = ? WHERE id = ?", [status,notification, id]);
+app.post("/api/ChangeStatus", async (req, res) => {
+  try {
+    const { status, id, notification } = req.body;
+    const [rows] = await pool.execute("UPDATE users SET CurrentStatus = ?, notification = ? WHERE id = ?", [status, notification, id]);
     // console.log(rows);
     res.json(rows);
-  }catch(err){
+  } catch (err) {
     console.error("MySQL Error:", err);
-    res.status(500).json({error: "Faild to fetch users from MySQL"})
+    res.status(500).json({ error: "Faild to fetch users from MySQL" })
   }
- });
+});
 
 
-app.get("/api/getCheckerInfo",async (req, res) => { 
-  try{
+app.get("/api/getCheckerInfo", async (req, res) => {
+  try {
     const checker = "checker";
     const [rows] = await logpool.execute("SELECT * FROM users WHERE userType = ?", [checker]);
     // console.log(rows);
     res.json(rows);
-  }catch(err){
+  } catch (err) {
     console.error("MySQL Error:", err);
-    res.status(500).json({error: "Faild to fetch users from MySQL"})
+    res.status(500).json({ error: "Faild to fetch users from MySQL" })
   }
- });
+});
 
- app.post("/api/RemoveChecker",async (req, res) => { 
-  try{
+app.post("/api/RemoveChecker", async (req, res) => {
+  try {
     const id = req.body.id;
     const [rows] = await logpool.execute("DELETE FROM users WHERE id = ?", [id]);
     // console.log(rows);
     res.json(rows);
-  }catch(err){
+  } catch (err) {
     console.error("MySQL Error:", err);
-    res.status(500).json({error: "Faild to fetch users from MySQL"})
+    res.status(500).json({ error: "Faild to fetch users from MySQL" })
   }
- });
+});
 
 
 
